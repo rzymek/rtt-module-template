@@ -60,31 +60,49 @@ export RTT_DIR="$(cd ../rally-the-troops && pwd)"
   node server.js`, http://localhost:8080/) — only if the environment can show it; I verify on my own machine.
 - Shared code: `@rzymek/rally-the-troops-module` from npm. Read its README
   (`node_modules/@rzymek/rally-the-troops-module/README.md`) and use what it has instead of writing your own. Its
-  source is https://github.com/rzymek/rally-the-troops-module, read-only for you: put generic code in this module,
-  and list it in NOTES.md under "Library candidates" (what, where, why it is generic).
+  source is https://github.com/rzymek/rally-the-troops-module, read-only for you. It is kept to the bare
+  minimum, small generic utility functions that any module would use unchanged; everything else (editors, map tools,
+  drawing, UI, anything adjusted per game) lives in this module. List what would fit the package in NOTES.md under
+  "Library candidates" (what, where, why it is generic).
 - The server's docs: `$RTT_DIR/docs` (e.g. `docs/overview/module.md`).
 - Docs (spec, PLAN.md, NOTES.md) are Markdown files in this repository.
 - Work on the branch you are given; commit and push it after each step.
 
-## Step 0 — read and plan (no game code yet)
+## How the work goes
+
+There is **one planned stop**: after step 0, for me to check the resources, the map and the plan. Once I approve,
+carry out the whole plan without stopping, one commit per step, and stop at the end, before the polish pass.
+
+## Step 0 — resources, map and plan (no game rules in code yet)
 
 1. Extract the rules to `resources/rules.txt` (`pdftotext -layout`, from poppler-utils) and commit it, so later
    sessions can grep it. Generate the rules page: `pnpm exec rtt-rulebook resources/rules.pdf --title "<GAME NAME> -
    Rules"` (needs poppler-utils and Ghostscript; if they can't be installed, tell me and I'll generate it).
-2. Write `PLAN.md` (format below): the rule sections grouped into small implementation steps, in order (set-up +
-   basic movement first, victory and scenarios last), each with a one-line "how to verify in the UI".
-3. List the rules questions you already see (ambiguities, component counts that don't match, missing data) as
-   multiple-choice questions, each with your recommendation.
-4. Map data — decide how to get it and tell me:
-   - Area / point-to-point map: **don't extract areas from the image.** Ask me for `resources/map-areas.svg`
-     (one closed straight-line path per area, shared borders snapped; ids matching the printed names, labels as
-     the names to show). `pnpm gen:map` generates the map data from it.
+2. Check that the resources are complete: go through the rules and list every component they mention (map, counters or
+   blocks with both sides, cards, charts and tables, player aids, scenario set-ups, errata), and compare it with what
+   is in `resources/`, counts included. Report what is missing, unreadable or contradictory; I may have the physical
+   game and can scan it.
+3. Map: scrub the template (see Starting point), then get as far as you can by yourself:
    - Hex map: measure the grid into `tools/map/hex/grid.ts`; ask me about borderline partial hexes at the map's
-     edges (they are usually playable). Detect what terrain you can from the image, then I correct it in the
-     editor (below).
-5. Stop and wait for my answers.
+     edges (they are usually playable).
+   - Area / point-to-point map: **don't extract areas from the image.** Ask me for `resources/map-areas.svg` (one
+     closed straight-line path per area, shared borders snapped; ids matching the printed names, labels as the names
+     to show). `pnpm gen:map` generates the map data from it. Ask for it as soon as you know it's needed.
+   - Add a layer to `tools/map/layers.ts` for everything the rules need to know about the map, and detect what you can
+     from the image with a tool.
+   - Find the tracks, boxes and holding areas printed on the board, and measure where their boxes are: markers go
+     there (see UI requirements). Extend the editor to show them, so that I can check and correct them too.
+   - For the map check, push, and tell me to run `pnpm edit:terrain` on my machine, with a list of what was detected,
+     what you are unsure of and what couldn't be detected. I correct it there (pull it when I've pushed).
+4. Write `PLAN.md` (format below): the rule sections grouped into small implementation steps, in order (set-up +
+   basic movement first, victory and scenarios last), each with a one-line "how to verify in the UI".
+5. List every rules question you can find (ambiguities, component counts that don't match, missing data) as
+   multiple-choice questions, each with your recommendation. Look hard: this is the time to ask, as you won't stop
+   for them later.
+6. Commit and push, then **stop**: resources, map check, questions and plan in one message. Wait until I approve. If
+   I send something new (a scan, the areas SVG), process it and finish the checks it affects first.
 
-## Implementation loop
+## Implementation loop — after my approval, without stopping
 
 For each step in PLAN.md:
 
@@ -92,16 +110,20 @@ For each step in PLAN.md:
    code branches.
 2. Add vitest specs for the rule logic (legal moves, edge cases, the questions I answered).
 3. Run the checks and the fuzzer; fix everything they find.
-4. Commit (one commit per step, message names the rule numbers) and push.
-5. Update `PLAN.md` (status) and `NOTES.md` (see below).
-6. **Stop** after steps that change how the game plays (marked STOP in PLAN.md); batch the rest (data fixes, UI
-   polish, refactors) and carry on. At each stop, ask me to verify with a short checklist covering everything since
-   the last stop: what to click, what should happen, which questions are still open. Don't continue until I reply.
+4. Update `PLAN.md` (status) and `NOTES.md` (see below).
+5. Commit (one commit per step, message names the rule numbers) and push.
+6. Go straight on to the next step. Don't stop to report, to have a step verified, or to ask whether to continue.
 
-Repeat until all rules, scenarios and variants are done, then propose a polish pass.
+When the rules are unclear mid-step, don't stop: pick the most literal reading, mark it `ASSUMED` in NOTES.md with the
+alternatives, keep it easy to change, and carry on. When something is missing, use a clearly marked stand-in, note it,
+and carry on. Stop early only when nothing left in the plan can be done without me.
 
-When the rules are unclear mid-step: ask (with options and your recommendation) instead of guessing silently.
-If it's minor, pick the most literal reading, mark it `ASSUMED` in NOTES.md, and list it at the stop.
+When all rules, scenarios and variants are done, **stop before the polish pass** and report:
+
+- a checklist to verify the game by: what to click, what should happen, step by step;
+- every `ASSUMED` reading, as a multiple-choice question with your recommendation;
+- stand-ins and what is not implemented;
+- the polish you propose. Do it once I've answered.
 
 ## PLAN.md (in the repo, committed)
 
@@ -111,7 +133,7 @@ A status legend (`[ ]` todo, `[~]` in progress, `[x]` done), the scope (what is 
 |---|------|-------|-------------------------|
 | 1 | [x] **Scrub the template** — … | — | Create a game: an empty map, no errors in the console. |
 | 2 | [ ] **Map** — … | 2.0 | Terrain overlay matches the printed map. |
-| 3 | [ ] … | … | **STOP** — … |
+| 3 | [ ] … | … | … |
 
 End it with a "Resume" section: the current step and what to do next, kept up to date. A new session has nothing
 else to go on: "continue" means read spec.md, PLAN.md and NOTES.md, set up the environment, and carry on from there.
@@ -124,8 +146,8 @@ else to go on: "continue" means read spec.md, PLAN.md and NOTES.md, set up the e
   turns), and why.
 - Map/component data: where it comes from, how to regenerate or correct it.
 - Undo: when undo is cleared (dice, hidden information revealed, hand-off to the other player).
-- Library candidates: generic code that could move to `@rzymek/rally-the-troops-module`.
-- Not implemented: and why.
+- Library candidates: small generic utilities that could move to `@rzymek/rally-the-troops-module`.
+- Not implemented, and stand-ins for missing resources: and why.
 
 ## Conventions (as in the template)
 
@@ -154,15 +176,32 @@ else to go on: "continue" means read spec.md, PLAN.md and NOTES.md, set up the e
 - Undo: every action undoable until randomness or hidden information is revealed.
 - Dice: never roll in the background (see Conventions). No roll comes as a surprise, and the player can still undo
   before it, as the roll itself can't be undone.
+- The map is always centered: at any zoom and after a resize while it fits the window, and when it is wider it opens
+  at its middle. The template does this (`#mapwrap` in play.css, play.ts): keep it when changing the page's layout.
+- The board shows the state of the game, as on the table. Whatever has a printed place goes there as a marker: turn,
+  phase, weather, VP, morale, supply and other point tracks, holding and eliminated boxes, control and status markers
+  on spaces and pieces. Where a track's boxes are is map data, generated with the map, not pixel offsets in the
+  client's code. Markers that share a box stay readable; where a marker or box is something to act on, clicking it
+  acts.
+- The side panel stays simple: the roles, the log, and in `#turn_info` one or two lines at most, only for what has no
+  place on the board. Never repeat there what the board already shows.
 - Selection: clicking a piece highlights its legal destinations/targets; clicking a highlighted space or piece acts.
   Other actions as buttons with the rule's name.
-- Prompts explain *why* an expected option is unavailable (e.g. "cannot advance: …").
+- Explain the rules as they apply. The player should never have to wonder why something can't be done:
+  - the prompt says why an expected option is unavailable, with the rule number: "cannot advance: in an enemy ZOC
+    (6.2)", not just "cannot advance"; likewise when a step is skipped, forced, or ends by itself (in the log);
+  - tooltips say why a particular piece or space isn't available ("already moved", "stacking limit: 2 (5.1)") and what
+    goes into a number (movement cost, odds, each die roll modifier);
+  - the prompt tips off consequences that are easy to miss before the player commits ("entering ends its move").
+
+  The reasons come from the same functions that decide what is legal (as `whyNoMove` does in the placeholder game), so
+  that they can't disagree; test them. The rules send them in the view, and never one that gives away hidden
+  information.
 - Log: entries separated and color-coded by action type; piece and place names highlight on hover and pan to on
   click (including pieces revealed later, but never giving away hidden ones).
 - Menu: "Rules" (the rulebook page, new tab; also linked from about.html), "Terrain overlay" showing what the rules
-  know about the map (spaces, adjacency, roads, terrain, objectives) to check against the printed map; a toolbar
-  button to hide the pieces.
-- `#turn_info` (in the aside): turn, phase, and what else the players need at a glance.
+  know about the map (spaces, adjacency, roads, terrain, objectives, tracks) to check against the printed map; a
+  toolbar button to hide the pieces.
 - Pieces: drawn to match <the look of the game image / counter sheets>; stacks and crowded areas stay readable.
 
 ## Tools
@@ -172,8 +211,9 @@ else to go on: "continue" means read spec.md, PLAN.md and NOTES.md, set up the e
 - `pnpm edit:terrain` — the terrain editor (http://localhost:8765) over the map: every terrain layer of
   `tools/map/layers.ts` (spaces, borders/hexsides, named places, set-up and entry areas, …) can be marked there.
   I run it on my machine. What can be detected from the image is detected by a tool, but every kind of feature must
-  be reviewable and correctable in the editor; never type terrain into the game's code by hand. Tell me when
-  there's something for me to mark, and pull `tools/map/*/terrain.json` (and the regenerated files) when I've
+  be reviewable and correctable in the editor; never type terrain into the game's code by hand. The editor is this
+  module's own code (`tools/terrain-editor/`): extend it when the map needs something it can't mark or show (roads as
+  links, directed hexsides, track boxes, …). Pull `tools/map/*/terrain.json` (and the regenerated files) when I've
   pushed it.
 
 ## Ask me for

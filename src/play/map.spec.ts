@@ -1,12 +1,12 @@
 import {readFileSync} from "node:fs"
 import {expect, it} from "vitest"
 import {readMapSvg} from "@rzymek/rally-the-troops-module/map"
-import {readTerrain} from "@rzymek/rally-the-troops-module/tools"
 import {SPACES} from "../rules/game/map-data"
 import {areaMap} from "../../tools/map/area/gen-map"
 import {hexMap} from "../../tools/map/hex/gen-map"
 import {LAYERS} from "../../tools/map/layers"
 import {renderMap, terrainFile} from "../../tools/map/write-map"
+import {readTerrain} from "../../tools/terrain-editor/server"
 
 const file = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8")
 const svg = file("./map.svg")

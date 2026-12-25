@@ -1,5 +1,5 @@
 import {expect, it} from "vitest"
-import {readTerrain} from "@rzymek/rally-the-troops-module/tools"
+import {readTerrain} from "../../terrain-editor/server"
 import {LAYERS} from "../layers"
 import {checkTerrain, renderMap, terrainFile} from "../write-map"
 import {areaMap} from "./gen-map"

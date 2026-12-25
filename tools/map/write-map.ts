@@ -8,7 +8,7 @@
 // - the map's size in src/play/play.html.
 import {existsSync, readFileSync, writeFileSync} from "node:fs"
 import type {Point} from "@rzymek/rally-the-troops-module/map"
-import {readTerrain, type Terrain} from "@rzymek/rally-the-troops-module/tools"
+import {readTerrain, type Terrain} from "../terrain-editor/server.ts"
 import {LAYERS} from "./layers.ts"
 
 export interface MapSpace {
@@ -150,7 +150,7 @@ export function writeMap(source: MapSource) {
     writeFileSync(html, readFileSync(html, "utf8")
       .replace(/data-map-width="\d+"/, `data-map-width="${source.width}"`)
       .replace(/data-map-height="\d+"/, `data-map-height="${source.height}"`)
-      .replace(/(<div id="mapwrap" style=")[^"]*"/, `$1width: ${source.width}px; height: ${source.height}px"`))
+      .replace(/(<div id="mapwrap" style=")[^"]*"/, `$1--map-width: ${source.width}px; --map-height: ${source.height}px"`))
   }
   console.log(`${source.kind} map: ${source.spaces.length} spaces, ${source.borders.length} borders`)
 }

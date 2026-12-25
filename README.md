@@ -57,7 +57,7 @@ src/about.html, create.html    the game's pages on the server; create.html holds
 public/                        copied into the build: title.sql, info/rules.html, images/
 tools/map/                     map pipelines: hex/ (grid.ts, terrain.json) and area/ (terrain.json),
                                layers.ts (the terrain layers), write-map.ts (what both write)
-tools/terrain-editor.ts        the terrain editor's set-up
+tools/terrain-editor.ts        the terrain editor's set-up; the editor itself is in terrain-editor/
 resources/                     sources that aren't served: rules PDF, map-areas.svg, ...
 ```
 
@@ -71,6 +71,7 @@ layer). So the rules and the client work with either kind of map.
 - Area map: draw `resources/map-areas.svg` over the map image (see `tools/map/area/gen-map.ts`) and set the image there.
 
 Mark the terrain with `pnpm edit:terrain`: it edits `tools/map/<kind>/terrain.json` for the map last generated.
-Add layers in `tools/map/layers.ts`. Delete the other pipeline's directory, its `gen:map` script and
+Add layers in `tools/map/layers.ts`. The editor (`tools/terrain-editor/`) is the module's own copy, not part of the
+shared package: change it to suit the game's map. Delete the other pipeline's directory, its `gen:map` script and
 `tools/map/area/gen-map.spec.ts` or the `areaMap` import in `src/play/map.spec.ts`. The placeholder game's specs use
 the hex map's spaces: they go with the placeholder game.

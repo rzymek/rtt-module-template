@@ -1,5 +1,13 @@
 /* The map */
 
+/* Always centered. The size comes from play.html as variables (gen-map writes them): the client clears an inline width
+   and height whenever the map is zoomed or the window resized, and the map would jump to the left. */
+#mapwrap {
+	width: var(--map-width);
+	height: var(--map-height);
+	margin-inline: auto;
+}
+
 #mapbg {
 	fill: #e8dfc4;
 }

@@ -5,7 +5,7 @@
 //
 // Add a layer here for every feature the rules need, even ones a detector reads off the map image: the editor must be
 // able to correct all of them. Never type terrain into the game's code by hand.
-import type {TerrainLayer} from "@rzymek/rally-the-troops-module/tools"
+import type {TerrainLayer} from "../terrain-editor/server.ts"
 
 export const LAYERS = {
   rough: {kind: "space", label: "Rough", color: "#8b5a2b", scale: 0.85},
