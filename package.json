@@ -28,6 +28,6 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
-    "@rzymek/rally-the-troops-module": "^0.5.4"
+    "@rzymek/rally-the-troops-module": "^0.6.0"
   }
 }
