@@ -12,6 +12,7 @@
     "gen:map": "node tools/map/hex/gen-map.ts",
     "gen:map:area": "node tools/map/area/gen-map.ts",
     "edit:terrain": "node tools/terrain-editor.ts",
+    "harness": "node tools/harness.ts",
     "rename": "node tools/rename.ts",
     "rename:local": "node tools/rename.ts --local",
     "test": "vitest",

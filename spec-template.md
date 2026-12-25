@@ -82,24 +82,31 @@ carry out the whole plan without stopping, one commit per step, and stop at the 
    blocks with both sides, cards, charts and tables, player aids, scenario set-ups, errata), and compare it with what
    is in `resources/`, counts included. Report what is missing, unreadable or contradictory; I may have the physical
    game and can scan it.
-3. Map: scrub the template (see Starting point), then get as far as you can by yourself:
-   - Hex map: measure the grid into `tools/map/hex/grid.ts`; ask me about borderline partial hexes at the map's
-     edges (they are usually playable).
-   - Area / point-to-point map: **don't extract areas from the image.** Ask me for `resources/map-areas.svg` (one
+3. If there is a VASSAL module (`.vmod`) in `resources/`, take what you can from it before measuring or drawing
+   anything. It is a zip: `buildFile.xml` has the hex grid's parameters, the area polygons, the pieces and the tracks;
+   `images/` the map, counters, cards and charts. Its set-ups are `.vsav` files: zips whose `savedGame` is `!VCSK`, a
+   key byte, then the text with every byte XORed with the key, all in hex digits.
+   Unzip it outside the repository. Where it disagrees with the printed game, the printed game wins: note it.
+4. Map: scrub the template (see Starting point), then get as far as you can by yourself:
+   - Hex map: put the grid into `tools/map/hex/grid.ts`, from the VASSAL module or measured. Make borderline partial
+     hexes at the map's edges playable, and list them for me.
+   - Area / point-to-point map: **don't extract areas from the image.** The source is `resources/map-areas.svg` (one
      closed straight-line path per area, shared borders snapped; ids matching the printed names, labels as the names
-     to show). `pnpm gen:map` generates the map data from it. Ask for it as soon as you know it's needed.
+     to show); `pnpm gen:map` generates the map data from it. Convert it from the VASSAL module's area polygons if it
+     has them; otherwise ask me to draw it, as soon as you know it's needed.
    - Add a layer to `tools/map/layers.ts` for everything the rules need to know about the map, and detect what you can
-     from the image with a tool.
+     from the image with a tool. It fills only empty layers, and replaces marked ones only when run with
+     `--overwrite`: never overwrite my corrections.
    - Find the tracks, boxes and holding areas printed on the board, and measure where their boxes are: markers go
      there (see UI requirements). Extend the editor to show them, so that I can check and correct them too.
    - For the map check, push, and tell me to run `pnpm edit:terrain` on my machine, with a list of what was detected,
      what you are unsure of and what couldn't be detected. I correct it there (pull it when I've pushed).
-4. Write `PLAN.md` (format below): the rule sections grouped into small implementation steps, in order (set-up +
+5. Write `PLAN.md` (format below): the rule sections grouped into small implementation steps, in order (set-up +
    basic movement first, victory and scenarios last), each with a one-line "how to verify in the UI".
-5. List every rules question you can find (ambiguities, component counts that don't match, missing data) as
+6. List every rules question you can find (ambiguities, component counts that don't match, missing data) as
    multiple-choice questions, each with your recommendation. Look hard: this is the time to ask, as you won't stop
    for them later.
-6. Commit and push, then **stop**: resources, map check, questions and plan in one message. Wait until I approve. If
+7. Commit and push, then **stop**: resources, map check, questions and plan in one message. Wait until I approve. If
    I send something new (a scan, the areas SVG), process it and finish the checks it affects first.
 
 ## Implementation loop — after my approval, without stopping
@@ -109,16 +116,24 @@ For each step in PLAN.md:
 1. Implement the rules of that step only. Prefer data (tables in `src/rules/game/*-data.ts`, terrain layers) over
    code branches.
 2. Add vitest specs for the rule logic (legal moves, edge cases, the questions I answered).
-3. Run the checks and the fuzzer; fix everything they find.
-4. Update `PLAN.md` (status) and `NOTES.md` (see below).
-5. Commit (one commit per step, message names the rule numbers) and push.
-6. Go straight on to the next step. Don't stop to report, to have a step verified, or to ask whether to continue.
+3. Run the checks and the fuzzer; fix everything they find. The fuzzer plays without options: `playout.spec.ts` plays
+   random games of every scenario with the options of create.html.
+4. When the step changes what the players see, look at it in a browser with `pnpm harness` (see Tools): set the
+   position up, take a screenshot, click through it, check the console for errors.
+5. Update `PLAN.md` (status) and `NOTES.md` (see below).
+6. Commit (one commit per step, message names the rule numbers) and push.
+7. Go straight on to the next step. Don't stop to report, to have a step verified, or to ask whether to continue.
+
+I may edit the code while you work: run `git status` before each step and each commit, never overwrite or revert my
+changes, and keep them out of your step's commit.
 
 When the rules are unclear mid-step, don't stop: pick the most literal reading, mark it `ASSUMED` in NOTES.md with the
 alternatives, keep it easy to change, and carry on. When something is missing, use a clearly marked stand-in, note it,
 and carry on. Stop early only when nothing left in the plan can be done without me.
 
-When all rules, scenarios and variants are done, **stop before the polish pass** and report:
+When all rules, scenarios and variants are done, audit them: read `resources/rules.txt` again from the start, section
+by section, against the code, not against PLAN.md; fix what is wrong or missing, each with a spec. Then **stop before
+the polish pass** and report:
 
 - a checklist to verify the game by: what to click, what should happen, step by step;
 - every `ASSUMED` reading, as a multiple-choice question with your recommendation;
@@ -159,13 +174,16 @@ else to go on: "continue" means read spec.md, PLAN.md and NOTES.md, set up the e
   checks.
 - The rules and the client share types only. Constants or code both bundles import at runtime break rules.js:
   give the client its own copy (or generate it).
+- `G`, `L`, `R`, `V`, `P` and `ROLES` are declared in `globals.ts` only (`names.spec.ts` checks). If the roles depend on
+  the scenario, `playout.spec.ts` checks them on the built rules.js: the bundler can break what works in the sources.
 - Options: checkboxes in `create.html`, read with `normalizeOptions()` in on_setup.
 - Hidden information: `on_view` sends each role only what it may see (with an `on_view.spec.ts`); reveal things only
   after the undo stack is cleared.
 - Dice: only `rollDie()` from the library (it clears undo first), and only in a Roll state whose button names what
   it is for (`rollButton(label)`), after a log line giving the context (what for, modifiers, what is needed).
 - Log: `.h1` / `.h2` headings; pieces and places written with `ref(kind, id, name)` from the library, rendered by
-  `createLogRenderer` on the client; extra classes (`.hit`, `.loss`, …) for colour.
+  `createLogRenderer` on the client; extra classes (`.hit`, `.loss`, …) for colour. Both players read the same log:
+  what one of them may not know is named neutrally, without a `ref` ("a concealed unit").
 - Clicks: verb lists in `src/play/actions.ts`, resolved with `actionFor()`; legal targets get `legal-<verb>` classes.
 - Tests: `stubFramework()`, the `vi.mock("../globals", …)` pattern, `offered()`, `gotoRecorder()`, dice as a queue
   (see the template's specs); `playout.spec.ts` plays random games against the build.
@@ -174,8 +192,13 @@ else to go on: "continue" means read spec.md, PLAN.md and NOTES.md, set up the e
 ## UI requirements (from the first step, not as a late polish)
 
 - Undo: every action undoable until randomness or hidden information is revealed.
-- Dice: never roll in the background (see Conventions). No roll comes as a surprise, and the player can still undo
-  before it, as the roll itself can't be undone.
+- Dice: every roll is triggered by a player with its Roll button, routine ones (weather, initiative, …) and the
+  defender's included; never roll in the background (see Conventions). No roll comes as a surprise, and the player can
+  still undo before it, as the roll itself can't be undone.
+- No needless clicks: skip steps with nothing to do and make forced choices for the player, saying so in the log. This
+  never applies to rolls.
+- An action that reveals something or hands over to the opponent, and so can't be undone, first waits for a
+  confirmation (Done), with Undo still available. A Roll or End turn button is its own.
 - The map is always centered: at any zoom and after a resize while it fits the window, and when it is wider it opens
   at its middle. The template does this (`#mapwrap` in play.css, play.ts): keep it when changing the page's layout.
 - The board shows the state of the game, as on the table. Whatever has a printed place goes there as a marker: turn,
@@ -184,7 +207,8 @@ else to go on: "continue" means read spec.md, PLAN.md and NOTES.md, set up the e
   client's code. Markers that share a box stay readable; where a marker or box is something to act on, clicking it
   acts.
 - The side panel stays simple: the roles, the log, and in `#turn_info` one or two lines at most, only for what has no
-  place on the board. Never repeat there what the board already shows.
+  place on the board. Never repeat there what the board already shows. Pools, off-map pieces and trays that the
+  board has no room for go beside the map, not in the side panel.
 - Selection: clicking a piece highlights its legal destinations/targets; clicking a highlighted space or piece acts.
   Other actions as buttons with the rule's name.
 - Explain the rules as they apply. The player should never have to wonder why something can't be done:
@@ -207,6 +231,9 @@ else to go on: "continue" means read spec.md, PLAN.md and NOTES.md, set up the e
 ## Tools
 
 - TypeScript only (no Python) for tools: map import, data generation, editors.
+- `pnpm harness` — the built module in the real client, without a server or an account (set `RTT_DIR`; build
+  first): http://localhost:8766/?steps=50&option=<name>&role=<role>&do=<verb>:<argument>,… plays random and then given
+  actions first (see `tools/harness.ts`, also for a headless screenshot). `harness.state` is the game state.
 - `pnpm gen:map` — regenerate the map data and map.svg from the sources; `map.spec.ts` fails when they are stale.
 - `pnpm edit:terrain` — the terrain editor (http://localhost:8765) over the map: every terrain layer of
   `tools/map/layers.ts` (spaces, borders/hexsides, named places, set-up and entry areas, …) can be marked there.

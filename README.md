@@ -35,6 +35,7 @@ Node 24 or later, pnpm (`corepack enable`). `RTT_DIR` is a checkout of the RTT s
 | `pnpm build:tsc`, `pnpm build:lint`, `CI=1 pnpm vitest run` | the checks one by one |
 | `timeout 180 env MAX_TIMEOUT=20000 pnpm fuzz` | the server's fuzzer; then look for errors in `$RTT_DIR/fuzzer/log-<id>.txt` |
 | `pnpm gen:map` / `pnpm gen:map:area` | regenerate the map data and map.svg from the hex grid / the hand-drawn areas |
+| `pnpm harness` | the built module in the real client, without a server or an account, at http://localhost:8766 (see `tools/harness.ts`) |
 | `pnpm edit:terrain` | the terrain editor, at http://localhost:8765 |
 | `pnpm exec rtt-rulebook resources/rules.pdf --title "My Game - Rules"` | the rules as an HTML page, in `public/info/` |
 
@@ -58,6 +59,7 @@ public/                        copied into the build: title.sql, info/rules.html
 tools/map/                     map pipelines: hex/ (grid.ts, terrain.json) and area/ (terrain.json),
                                layers.ts (the terrain layers), write-map.ts (what both write)
 tools/terrain-editor.ts        the terrain editor's set-up; the editor itself is in terrain-editor/
+tools/harness.ts               the module in a browser without the server
 resources/                     sources that aren't served: rules PDF, map-areas.svg, ...
 ```
 
