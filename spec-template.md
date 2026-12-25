@@ -83,17 +83,19 @@ carry out the whole plan without stopping, one commit per step, and stop at the 
    is in `resources/`, counts included. Report what is missing, unreadable or contradictory; I may have the physical
    game and can scan it.
 3. If there is a VASSAL module (`.vmod`) in `resources/`, take what you can from it before measuring or drawing
-   anything. It is a zip: `buildFile.xml` has the hex grid's parameters, the area polygons, the pieces and the tracks;
-   `images/` the map, counters, cards and charts. Its set-ups are `.vsav` files: zips whose `savedGame` is `!VCSK`, a
-   key byte, then the text with every byte XORed with the key, all in hex digits.
-   Unzip it outside the repository. Where it disagrees with the printed game, the printed game wins: note it.
+   anything. `pnpm exec rtt-vassal resources/<game>.vmod` lists its boards, hex grids, zones and set-ups; `--pieces`
+   the pieces with their images, `--save "<set-up>"` where each piece of a set-up is (`--json` for the details). For
+   scripts, `/vassal` in the library gives the same as data. Don't decode the files yourself. The images (map,
+   counters, cards, charts) come out with `unzip`, outside the repository. The library's README lists what it can't
+   read. Where the VASSAL module disagrees with the printed game, the printed game wins: note it.
 4. Map: scrub the template (see Starting point), then get as far as you can by yourself:
    - Hex map: put the grid into `tools/map/hex/grid.ts`, from the VASSAL module or measured. Make borderline partial
      hexes at the map's edges playable, and list them for me.
    - Area / point-to-point map: **don't extract areas from the image.** The source is `resources/map-areas.svg` (one
      closed straight-line path per area, shared borders snapped; ids matching the printed names, labels as the names
-     to show); `pnpm gen:map` generates the map data from it. Convert it from the VASSAL module's area polygons if it
-     has them; otherwise ask me to draw it, as soon as you know it's needed.
+     to show); `pnpm gen:map` generates the map data from it. If the VASSAL module has the areas
+     as zones, make it with `pnpm exec rtt-vassal resources/<game>.vmod --areas "<board>"` and check it; otherwise ask
+     me to draw it, as soon as you know it's needed.
    - Add a layer to `tools/map/layers.ts` for everything the rules need to know about the map, and detect what you can
      from the image with a tool. It fills only empty layers, and replaces marked ones only when run with
      `--overwrite`: never overwrite my corrections.
@@ -185,8 +187,12 @@ else to go on: "continue" means read spec.md, PLAN.md and NOTES.md, set up the e
   `createLogRenderer` on the client; extra classes (`.hit`, `.loss`, …) for colour. Both players read the same log:
   what one of them may not know is named neutrally, without a `ref` ("a concealed unit").
 - Clicks: verb lists in `src/play/actions.ts`, resolved with `actionFor()`; legal targets get `legal-<verb>` classes.
+- Client hooks are assigned bare: `on_init`, `on_update`, `on_log`, and the optional `on_prompt` (returns HTML: use
+  `escapeHtml()`), `on_reply`, `on_init_log` and `on_pie`. Don't use `on_static_view` in the rules: it fails in the
+  server's framework.js. Never change or copy framework.js.
 - Tests: `stubFramework()`, the `vi.mock("../globals", …)` pattern, `offered()`, `gotoRecorder()`, dice as a queue
-  (see the template's specs); `playout.spec.ts` plays random games against the build.
+  (see the template's specs; `shuffle` is the real one and draws from the same `random`); `playout.spec.ts` plays
+  random games against the build.
 - Lint: no warnings left (`pnpm build:lint`).
 
 ## UI requirements (from the first step, not as a late polish)
