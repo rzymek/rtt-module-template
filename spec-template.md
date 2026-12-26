@@ -17,8 +17,8 @@ and public repositories.
 - Learning from other modules (all public, read-only for you):
   - this repository's own placeholder game, deleted in the first commit but kept in git history (the template's
     commits): the reference for structure and conventions. Read it before deleting it.
-  - TypeScript modules on the same library: https://github.com/rtt-games/rtt-lew-morski and
-    https://github.com/rtt-games/rtt-pieklo-na-pacyfiku (hex & counter air games, written in Polish). They predate the
+  - TypeScript modules on the same library: https://github.com/rtt-games/lew-morski and
+    https://github.com/rtt-games/pieklo-na-pacyfiku (hex & counter air games, written in Polish). They predate the
     template: where they differ from it, follow the template.
   - official modules, plain JavaScript with a different structure, for rules ideas only:
     `https://git.rally-the-troops.com/modules/<name>`, e.g. <verdun (areas + blocks), rommel-in-the-desert,
