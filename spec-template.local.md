@@ -12,7 +12,7 @@ optional notes to keep or drop. For a machine other than the template author's, 
 - Type: <block game | hex & counter | area movement | point-to-point>
 - Resources in @resources/: rules PDF, map image, counter images, etc.
 - Closest existing modules to learn from:
-  - ours (TypeScript, same structure): @../bobby-lee (blocks, hex; the most polished), @../marengo (areas drawn as
+  - ours (TypeScript, same structure): @../bobby-lee (blocks, hex; the most polished), @../triomphe-a-marengo (areas drawn as
     SVG), @../band-of-brothers (hex & counter, scenarios, LOS), @../googe-green (series rules + game data)
   - official (@../../official-modules/, plain JS, different structure: for rules ideas only): <e.g. verdun (areas +
     blocks), rommel-in-the-desert, hammer-of-the-scots (Columbia blocks)>
