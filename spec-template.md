@@ -17,8 +17,8 @@ and public repositories.
 - Learning from other modules (all public, read-only for you):
   - this repository's own placeholder game, deleted in the first commit but kept in git history (the template's
     commits): the reference for structure and conventions. Read it before deleting it.
-  - TypeScript modules on the same library: https://github.com/rzymek/rtt-lew-morski and
-    https://github.com/rzymek/rtt-pieklo-na-pacyfiku (hex & counter air games, written in Polish). They predate the
+  - TypeScript modules on the same library: https://github.com/rtt-games/rtt-lew-morski and
+    https://github.com/rtt-games/rtt-pieklo-na-pacyfiku (hex & counter air games, written in Polish). They predate the
     template: where they differ from it, follow the template.
   - official modules, plain JavaScript with a different structure, for rules ideas only:
     `https://git.rally-the-troops.com/modules/<name>`, e.g. <verdun (areas + blocks), rommel-in-the-desert,
@@ -45,7 +45,7 @@ Set it up at the start of every session (nothing is kept between sessions but th
 corepack enable
 pnpm install
 # The RTT server: the build goes into its public/ directory, the fuzzer and random playouts run from there.
-git clone --depth 1 https://github.com/rzymek/rally-the-troops ../rally-the-troops
+git clone --depth 1 https://github.com/rtt-rzymek/rally-the-troops ../rally-the-troops
 (cd ../rally-the-troops && npm install)
 export RTT_DIR="$(cd ../rally-the-troops && pwd)"
 ```
@@ -60,7 +60,7 @@ export RTT_DIR="$(cd ../rally-the-troops && pwd)"
   node server.js`, http://localhost:8080/) — only if the environment can show it; I verify on my own machine.
 - Shared code: `@rzymek/rally-the-troops-module` from npm. Read its README
   (`node_modules/@rzymek/rally-the-troops-module/README.md`) and use what it has instead of writing your own. Its
-  source is https://github.com/rzymek/rally-the-troops-module, read-only for you. It is kept to the bare
+  source is https://github.com/rtt-rzymek/rally-the-troops-module, read-only for you. It is kept to the bare
   minimum, small generic utility functions that any module would use unchanged; everything else (editors, map tools,
   drawing, UI, anything adjusted per game) lives in this module. List what would fit the package in NOTES.md under
   "Library candidates" (what, where, why it is generic).

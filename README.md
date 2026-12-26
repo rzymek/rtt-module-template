@@ -1,7 +1,7 @@
 # Rally the Troops module template
 
 A runnable starting point for a [Rally the Troops](https://rally-the-troops.com) module in TypeScript, built with Vite
-and tested with Vitest, on [`@rzymek/rally-the-troops-module`](https://github.com/rzymek/rally-the-troops-module). It holds a tiny
+and tested with Vitest, on [`@rzymek/rally-the-troops-module`](https://github.com/rtt-rzymek/rally-the-troops-module). It holds a tiny
 placeholder game, "Module Template": two sides, three pieces each; move one space or attack an enemy next to it; a die
 roll per attack. The game is there to show the module's patterns once, in working code that the checks cover.
 
@@ -26,7 +26,7 @@ pipeline you don't need (see below).
 ## Commands
 
 Node 24 or later, pnpm (`corepack enable`). `RTT_DIR` is a checkout of the RTT server
-(`git clone https://github.com/rzymek/rally-the-troops`, then `npm install` in it): the build goes into its
+(`git clone https://github.com/rtt-rzymek/rally-the-troops`, then `npm install` in it): the build goes into its
 `public/<id>`.
 
 | Command | |
